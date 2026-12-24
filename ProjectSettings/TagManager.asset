@@ -7,6 +7,8 @@ TagManager:
   - Coin
   - Exit
   - Enemy
+  - Artifact
+  - DeathZone
   layers:
   - Default
   - TransparentFX

@@ -15,8 +15,9 @@ public class PlayerController : MonoBehaviour
     public AudioClip gameOverSound;
     private float invulnerableTimer = 0f;
 
-    [Header("Coins & Audio")]
+    [Header("Coins, Artifact & Audio")]
     public int coinCount = 0;
+    public bool hasArtifact = false;
     public TMP_Text coinText;
     public AudioClip coinSound;
     public AudioClip jumpSound;
@@ -82,8 +83,18 @@ public class PlayerController : MonoBehaviour
 
             Destroy(collision.gameObject);
         }
+        else if (collision.CompareTag("Artifact"))
+        {
+            hasArtifact = true;
+            if (audioSource != null && coinSound != null)
+                audioSource.PlayOneShot(coinSound);
+
+            Destroy(collision.gameObject);
+        }
         else if (collision.CompareTag("Exit"))
         {
+            if (!hasArtifact) return; // البوابة لا تفتح بدون الـ Artifact
+
             if (audioSource != null && winSound != null)
                 audioSource.PlayOneShot(winSound);
 
@@ -91,6 +102,16 @@ public class PlayerController : MonoBehaviour
                 SceneManager.LoadScene(nextSceneName);
             else
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+        else if (collision.CompareTag("DeathZone"))
+        {
+            currentHearts = 0;
+            if (heartsText != null) heartsText.text = "Hearts: 0";
+            if (audioSource != null && gameOverSound != null)
+                audioSource.PlayOneShot(gameOverSound);
+
+            enabled = false;
+            Invoke(nameof(RestartLevel), 0.8f);
         }
     }
 
