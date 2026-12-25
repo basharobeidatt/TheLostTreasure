@@ -4,15 +4,23 @@ using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
-    public float moveSpeed = 5f;
-    public float jumpForce = 13f;
+    [Header("Movement & Smooth Jump")]
+    public float moveSpeed = 6f;
+    public float jumpForce = 14f;
+    public float fallMultiplier = 2.5f;
 
-    [Header("Health (3 Hearts)")]
+    [Header("Ground Check")]
+    public Transform groundCheck;
+    public float groundCheckRadius = 0.2f;
+    public LayerMask groundLayer;
+
+    [Header("Health (3 Hearts) & Game Over")]
     public int maxHearts = 3;
     public int currentHearts;
     public TMP_Text heartsText;
     public AudioClip hurtSound;
     public AudioClip gameOverSound;
+    public GameOverUI gameOverUI;
     private float invulnerableTimer = 0f;
 
     [Header("Coins, Artifact & Audio")]
@@ -30,7 +38,11 @@ public class PlayerController : MonoBehaviour
     private Animator anim;
     private SpriteRenderer sprite;
     private AudioSource audioSource;
+
+    private float moveInput;
     private bool isGrounded;
+    private float coyoteTimeCounter;
+    private float jumpBufferCounter;
 
     void Start()
     {
@@ -38,6 +50,8 @@ public class PlayerController : MonoBehaviour
         anim = GetComponent<Animator>();
         sprite = GetComponent<SpriteRenderer>();
         audioSource = GetComponent<AudioSource>();
+
+        coinCount = PlayerPrefs.GetInt("TotalCoins", 0);
 
         currentHearts = maxHearts;
         if (coinText != null) coinText.text = "Coins: " + coinCount;
@@ -47,27 +61,56 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (invulnerableTimer > 0)
+        {
             invulnerableTimer -= Time.deltaTime;
+            if (sprite != null)
+                sprite.color = (Mathf.FloorToInt(invulnerableTimer * 15) % 2 == 0) ? new Color(1f, 0.4f, 0.4f, 0.7f) : Color.white;
+        }
+        else if (sprite != null && sprite.color != Color.white)
+        {
+            sprite.color = Color.white;
+        }
 
-        float moveX = 0f;
-        if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) moveX = 1f;
-        else if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) moveX = -1f;
+        moveInput = Input.GetAxisRaw("Horizontal");
 
-        rb.linearVelocity = new Vector2(moveX * moveSpeed, rb.linearVelocity.y);
+        if (moveInput > 0) sprite.flipX = false;
+        else if (moveInput < 0) sprite.flipX = true;
 
-        if (moveX > 0) sprite.flipX = false;
-        else if (moveX < 0) sprite.flipX = true;
+        if (anim != null)
+            anim.SetFloat("Speed", Mathf.Abs(moveInput));
 
-        anim.SetFloat("Speed", Mathf.Abs(moveX));
+        if (groundCheck != null)
+            isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
-        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) && isGrounded)
+        if (isGrounded)
+            coyoteTimeCounter = 0.12f;
+        else
+            coyoteTimeCounter -= Time.deltaTime;
+
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
+            jumpBufferCounter = 0.12f;
+        else
+            jumpBufferCounter -= Time.deltaTime;
+
+        if (coyoteTimeCounter > 0f && jumpBufferCounter > 0f)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            isGrounded = false;
+            jumpBufferCounter = 0f;
+            coyoteTimeCounter = 0f;
 
             if (audioSource != null && jumpSound != null)
                 audioSource.PlayOneShot(jumpSound);
         }
+
+        if (rb.linearVelocity.y < 0)
+        {
+            rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * Time.deltaTime;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -75,6 +118,7 @@ public class PlayerController : MonoBehaviour
         if (collision.CompareTag("Coin"))
         {
             coinCount++;
+            PlayerPrefs.SetInt("TotalCoins", coinCount);
             if (coinText != null)
                 coinText.text = "Coins: " + coinCount;
 
@@ -93,7 +137,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (collision.CompareTag("Exit"))
         {
-            if (!hasArtifact) return; // البوابة لا تفتح بدون الـ Artifact
+            if (!hasArtifact) return;
 
             if (audioSource != null && winSound != null)
                 audioSource.PlayOneShot(winSound);
@@ -107,11 +151,7 @@ public class PlayerController : MonoBehaviour
         {
             currentHearts = 0;
             if (heartsText != null) heartsText.text = "Hearts: 0";
-            if (audioSource != null && gameOverSound != null)
-                audioSource.PlayOneShot(gameOverSound);
-
-            enabled = false;
-            Invoke(nameof(RestartLevel), 0.8f);
+            TriggerGameOver();
         }
     }
 
@@ -120,22 +160,7 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Enemy") && invulnerableTimer <= 0)
         {
             TakeDamage();
-            return;
         }
-
-        foreach (ContactPoint2D contact in collision.contacts)
-        {
-            if (contact.normal.y > 0.5f)
-            {
-                isGrounded = true;
-                return;
-            }
-        }
-    }
-
-    private void OnCollisionExit2D(Collision2D collision)
-    {
-        isGrounded = false;
     }
 
     void TakeDamage()
@@ -146,21 +171,32 @@ public class PlayerController : MonoBehaviour
         if (heartsText != null)
             heartsText.text = "Hearts: " + currentHearts;
 
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, 8f);
-
         if (currentHearts <= 0)
         {
-            if (audioSource != null && gameOverSound != null)
-                audioSource.PlayOneShot(gameOverSound);
-
-            enabled = false;
-            Invoke(nameof(RestartLevel), 0.8f);
+            TriggerGameOver();
         }
         else
         {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 8f);
             if (audioSource != null && hurtSound != null)
                 audioSource.PlayOneShot(hurtSound);
         }
+    }
+
+    void TriggerGameOver()
+    {
+        if (sprite != null) sprite.color = Color.white;
+        if (audioSource != null && gameOverSound != null)
+            audioSource.PlayOneShot(gameOverSound);
+
+        rb.linearVelocity = Vector2.zero;
+        rb.simulated = false;
+        enabled = false;
+
+        if (gameOverUI != null)
+            gameOverUI.ShowGameOver();
+        else
+            Invoke(nameof(RestartLevel), 0.8f);
     }
 
     void RestartLevel()
