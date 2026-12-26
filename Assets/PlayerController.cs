@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 
@@ -17,9 +19,12 @@ public class PlayerController : MonoBehaviour
     [Header("Health (3 Hearts) & Game Over")]
     public int maxHearts = 3;
     public int currentHearts;
-    public TMP_Text heartsText;
+    public Image[] heartIcons;
+    public Sprite fullHeart;
+    public Sprite emptyHeart;
     public AudioClip hurtSound;
     public AudioClip gameOverSound;
+    public AudioClip stompSound;
     public GameOverUI gameOverUI;
     private float invulnerableTimer = 0f;
 
@@ -30,9 +35,12 @@ public class PlayerController : MonoBehaviour
     public AudioClip coinSound;
     public AudioClip jumpSound;
     public AudioClip winSound;
+    public AudioClip gateOpenSound;
 
     [Header("Level Settings")]
     public string nextSceneName = "";
+    public Animator exitGateAnimator;
+    public LevelCompleteUI levelCompleteUI;
 
     private Rigidbody2D rb;
     private Animator anim;
@@ -40,9 +48,11 @@ public class PlayerController : MonoBehaviour
     private AudioSource audioSource;
 
     private float moveInput;
+    private float touchMoveInput = 0f;
     private bool isGrounded;
     private float coyoteTimeCounter;
     private float jumpBufferCounter;
+    private bool isWinning = false;
 
     void Start()
     {
@@ -51,15 +61,22 @@ public class PlayerController : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
         audioSource = GetComponent<AudioSource>();
 
-        coinCount = PlayerPrefs.GetInt("TotalCoins", 0);
+        if (SceneManager.GetActiveScene().name == "Bashar-level1")
+        {
+            PlayerPrefs.SetInt("TotalCoins", 0);
+        }
 
+        coinCount = PlayerPrefs.GetInt("TotalCoins", 0);
         currentHearts = maxHearts;
+
         if (coinText != null) coinText.text = "Coins: " + coinCount;
-        if (heartsText != null) heartsText.text = "Hearts: " + currentHearts;
+        UpdateHeartsUI();
     }
 
     void Update()
     {
+        if (isWinning) return;
+
         if (invulnerableTimer > 0)
         {
             invulnerableTimer -= Time.deltaTime;
@@ -71,7 +88,8 @@ public class PlayerController : MonoBehaviour
             sprite.color = Color.white;
         }
 
-        moveInput = Input.GetAxisRaw("Horizontal");
+        float keyboardInput = Input.GetAxisRaw("Horizontal");
+        moveInput = (touchMoveInput != 0f) ? touchMoveInput : keyboardInput;
 
         if (moveInput > 0) sprite.flipX = false;
         else if (moveInput < 0) sprite.flipX = true;
@@ -110,11 +128,27 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (isWinning) return;
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+    }
+
+    // --- دوال أزرار اللمس للأندرويد ---
+    public void TouchLeftDown() { touchMoveInput = -1f; }
+    public void TouchLeftUp() { if (touchMoveInput < 0f) touchMoveInput = 0f; }
+
+    public void TouchRightDown() { touchMoveInput = 1f; }
+    public void TouchRightUp() { if (touchMoveInput > 0f) touchMoveInput = 0f; }
+
+    public void TouchJump()
+    {
+        if (!isWinning)
+            jumpBufferCounter = 0.12f;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (isWinning) return;
+
         if (collision.CompareTag("Coin"))
         {
             coinCount++;
@@ -133,32 +167,126 @@ public class PlayerController : MonoBehaviour
             if (audioSource != null && coinSound != null)
                 audioSource.PlayOneShot(coinSound);
 
+            if (exitGateAnimator != null)
+                exitGateAnimator.SetTrigger("Open");
+
+            if (audioSource != null && gateOpenSound != null)
+                audioSource.PlayOneShot(gateOpenSound);
+
             Destroy(collision.gameObject);
         }
         else if (collision.CompareTag("Exit"))
         {
             if (!hasArtifact) return;
-
-            if (audioSource != null && winSound != null)
-                audioSource.PlayOneShot(winSound);
-
-            if (!string.IsNullOrEmpty(nextSceneName))
-                SceneManager.LoadScene(nextSceneName);
-            else
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            StartCoroutine(EnterGateAndWin(collision.transform));
         }
         else if (collision.CompareTag("DeathZone"))
         {
             currentHearts = 0;
-            if (heartsText != null) heartsText.text = "Hearts: 0";
+            UpdateHeartsUI();
             TriggerGameOver();
+        }
+    }
+
+    IEnumerator EnterGateAndWin(Transform gateTransform)
+    {
+        isWinning = true;
+        touchMoveInput = 0f;
+        rb.linearVelocity = Vector2.zero;
+        rb.simulated = false;
+
+        if (anim != null)
+            anim.SetFloat("Speed", 0f);
+
+        Animator gateAnim = exitGateAnimator != null ? exitGateAnimator : gateTransform.GetComponent<Animator>();
+        if (gateAnim != null)
+            gateAnim.SetTrigger("Open");
+
+        if (audioSource != null && winSound != null)
+            audioSource.PlayOneShot(winSound);
+
+        Vector3 startPos = transform.position;
+        Vector3 targetPos = gateTransform.position;
+        Vector3 startScale = transform.localScale;
+        float enterDuration = 0.7f;
+        float elapsed = 0f;
+
+        while (elapsed < enterDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / enterDuration;
+
+            transform.position = Vector3.Lerp(startPos, targetPos, t);
+            transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t);
+
+            if (sprite != null)
+            {
+                Color c = sprite.color;
+                c.a = Mathf.Lerp(1f, 0f, t);
+                sprite.color = c;
+            }
+
+            yield return null;
+        }
+
+        float remainingWait = (winSound != null) ? Mathf.Max(0.2f, winSound.length - enterDuration) : 0.5f;
+        yield return new WaitForSeconds(remainingWait);
+
+        if (levelCompleteUI != null)
+        {
+            levelCompleteUI.ShowLevelComplete(nextSceneName);
+        }
+        else if (!string.IsNullOrEmpty(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isWinning) return;
+
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            bool stompedFromAbove = false;
+            foreach (ContactPoint2D contact in collision.contacts)
+            {
+                if (contact.normal.y > 0.5f)
+                {
+                    stompedFromAbove = true;
+                    break;
+                }
+            }
+
+            if (stompedFromAbove)
+            {
+                Destroy(collision.gameObject);
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, 10f);
+
+                if (audioSource != null && (stompSound != null || coinSound != null))
+                    audioSource.PlayOneShot(stompSound != null ? stompSound : coinSound);
+            }
+            else if (invulnerableTimer <= 0)
+            {
+                TakeDamage();
+            }
         }
     }
 
     private void OnCollisionStay2D(Collision2D collision)
     {
+        if (isWinning) return;
+
         if (collision.gameObject.CompareTag("Enemy") && invulnerableTimer <= 0)
         {
+            foreach (ContactPoint2D contact in collision.contacts)
+            {
+                if (contact.normal.y > 0.5f) return;
+            }
             TakeDamage();
         }
     }
@@ -168,8 +296,7 @@ public class PlayerController : MonoBehaviour
         currentHearts--;
         invulnerableTimer = 1f;
 
-        if (heartsText != null)
-            heartsText.text = "Hearts: " + currentHearts;
+        UpdateHeartsUI();
 
         if (currentHearts <= 0)
         {
@@ -183,8 +310,27 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    void UpdateHeartsUI()
+    {
+        if (heartIcons == null) return;
+
+        for (int i = 0; i < heartIcons.Length; i++)
+        {
+            if (heartIcons[i] != null)
+            {
+                heartIcons[i].sprite = (i < currentHearts) ? fullHeart : emptyHeart;
+            }
+        }
+    }
+
     void TriggerGameOver()
     {
+        coinCount = 0;
+        touchMoveInput = 0f;
+        PlayerPrefs.SetInt("TotalCoins", 0);
+        PlayerPrefs.Save();
+        if (coinText != null) coinText.text = "Coins: 0";
+
         if (sprite != null) sprite.color = Color.white;
         if (audioSource != null && gameOverSound != null)
             audioSource.PlayOneShot(gameOverSound);
@@ -201,6 +347,8 @@ public class PlayerController : MonoBehaviour
 
     void RestartLevel()
     {
+        PlayerPrefs.SetInt("TotalCoins", 0);
+        PlayerPrefs.Save();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

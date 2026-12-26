@@ -30,7 +30,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1884571113733489090}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -18.805698, y: -3.342, z: 0}
   m_LocalScale: {x: 1.1068586, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -168,16 +168,24 @@ MonoBehaviour:
     m_Bits: 8
   maxHearts: 3
   currentHearts: 0
-  heartsText: {fileID: 0}
-  hurtSound: {fileID: 0}
+  heartIcons:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  fullHeart: {fileID: 21300000, guid: 7967edaca0efc0447bf231d2fd46cb9c, type: 3}
+  emptyHeart: {fileID: 21300000, guid: bd474d3658e374b41adca564a3daef04, type: 3}
+  hurtSound: {fileID: 8300000, guid: 5256b635877475b469e44d3f54233742, type: 3}
   gameOverSound: {fileID: 8300000, guid: 62b7687d6756256479706d3bbecba50d, type: 3}
+  gameOverUI: {fileID: 0}
   coinCount: 0
   hasArtifact: 0
   coinText: {fileID: 0}
   coinSound: {fileID: 8300000, guid: 75121218e6ddf5947a5448ebbfb87a31, type: 3}
   jumpSound: {fileID: 8300000, guid: dfe1a1f6728d0f54c9af90d50a60d883, type: 3}
-  winSound: {fileID: 0}
+  winSound: {fileID: 8300000, guid: ddc60967da4e9a641bff933e5c5b9b51, type: 3}
+  gateOpenSound: {fileID: 8300000, guid: 1e24ccdd97a14f34caca31fa3610b397, type: 3}
   nextSceneName: 
+  exitGateAnimator: {fileID: 0}
 --- !u!82 &4998352493287072730
 AudioSource:
   m_ObjectHideFlags: 0
