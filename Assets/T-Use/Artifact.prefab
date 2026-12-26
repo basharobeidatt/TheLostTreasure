@@ -26,7 +26,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6820390719532795016}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 57.14, y: 2.53, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -82,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9949fc01f2c4b2a43827e034a91e9afa, type: 3}
-  m_Color: {r: 0.4339623, g: 0.05595108, b: 0.421677, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 1902c0fbdff7400448c105d268cf80d3, type: 3}
+  m_Color: {r: 1, g: 0.94239247, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -130,7 +130,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.52380955, y: 0.52380955}
+    oldSize: {x: 1, y: 1}
     newSize: {x: 0.52380955, y: 0.52380955}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
