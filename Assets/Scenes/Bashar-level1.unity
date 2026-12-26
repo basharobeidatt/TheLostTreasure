@@ -7483,40 +7483,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &987791800 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8698784680865974016, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-  m_PrefabInstance: {fileID: 6283760627966367245}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &987791805 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 926593019832746708, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
   m_PrefabInstance: {fileID: 6283760627966367245}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 987791800}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3682be142f9e45d45a1812bc734ebf74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameOverUI
---- !u!114 &987791809
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 987791800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 059577bdcd8151542859b6c03cd039e4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
-  pausePanel: {fileID: 1227957703}
---- !u!1 &1227957703 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2643163662677890503, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-  m_PrefabInstance: {fileID: 6283760627966367245}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1295290594
 GameObject:
   m_ObjectHideFlags: 0
@@ -7743,42 +7720,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 220518712389218016, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2643163662677890503, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 987791809}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: PauseGame
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: PauseMenu, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 3635118756035960023, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 3807743412289658844, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -7866,10 +7807,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8698784680865974016, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 987791809}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
 --- !u!1001 &7504162827574703917
 PrefabInstance:
