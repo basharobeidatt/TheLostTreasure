@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 
@@ -17,6 +19,9 @@ public class PlayerController : MonoBehaviour
     [Header("Health (3 Hearts) & Game Over")]
     public int maxHearts = 3;
     public int currentHearts;
+    public Image[] heartImages;
+    public Sprite fullHeartSprite;
+    public Sprite emptyHeartSprite;
     public TMP_Text heartsText;
     public AudioClip hurtSound;
     public AudioClip gameOverSound;
@@ -31,7 +36,12 @@ public class PlayerController : MonoBehaviour
     public AudioClip jumpSound;
     public AudioClip winSound;
 
-    [Header("Level Settings")]
+    [Header("Mobile Controls")]
+    public GameObject mobileControlsPanel;
+    private float mobileMoveInput = 0f;
+
+    [Header("Level Settings & End Menu")]
+    public GameObject levelCompletePanel;
     public string nextSceneName = "";
 
     private Rigidbody2D rb;
@@ -43,6 +53,7 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private float coyoteTimeCounter;
     private float jumpBufferCounter;
+    private bool isLevelCompleted = false;
 
     void Start()
     {
@@ -51,15 +62,49 @@ public class PlayerController : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
         audioSource = GetComponent<AudioSource>();
 
-        coinCount = PlayerPrefs.GetInt("TotalCoins", 0);
+        if (mobileControlsPanel != null)
+            mobileControlsPanel.SetActive(Application.isMobilePlatform);
+
+        if (levelCompletePanel != null)
+            levelCompletePanel.SetActive(false);
+
+        coinCount = 0;
+        PlayerPrefs.SetInt("TotalCoins", 0);
+        PlayerPrefs.Save();
 
         currentHearts = maxHearts;
+        UpdateHeartsUI();
         if (coinText != null) coinText.text = "Coins: " + coinCount;
-        if (heartsText != null) heartsText.text = "Hearts: " + currentHearts;
+    }
+
+    void UpdateHeartsUI()
+    {
+        if (heartsText != null)
+            heartsText.text = "Hearts: " + currentHearts;
+
+        if (heartImages != null)
+        {
+            for (int i = 0; i < heartImages.Length; i++)
+            {
+                if (heartImages[i] == null) continue;
+
+                if (fullHeartSprite != null && emptyHeartSprite != null)
+                {
+                    heartImages[i].enabled = true;
+                    heartImages[i].sprite = (i < currentHearts) ? fullHeartSprite : emptyHeartSprite;
+                }
+                else
+                {
+                    heartImages[i].enabled = (i < currentHearts);
+                }
+            }
+        }
     }
 
     void Update()
     {
+        if (isLevelCompleted) return;
+
         if (invulnerableTimer > 0)
         {
             invulnerableTimer -= Time.deltaTime;
@@ -71,7 +116,8 @@ public class PlayerController : MonoBehaviour
             sprite.color = Color.white;
         }
 
-        moveInput = Input.GetAxisRaw("Horizontal");
+        float keyboardInput = Input.GetAxisRaw("Horizontal");
+        moveInput = (keyboardInput != 0) ? keyboardInput : mobileMoveInput;
 
         if (moveInput > 0) sprite.flipX = false;
         else if (moveInput < 0) sprite.flipX = true;
@@ -110,11 +156,28 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (isLevelCompleted)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
     }
 
+    public void TouchLeft() { mobileMoveInput = -1f; }
+    public void TouchRight() { mobileMoveInput = 1f; }
+    public void TouchStop() { mobileMoveInput = 0f; }
+    public void TouchJump() { jumpBufferCounter = 0.12f; }
+
+    public void MoveLeftDown() { mobileMoveInput = -1f; }
+    public void MoveRightDown() { mobileMoveInput = 1f; }
+    public void StopMove() { mobileMoveInput = 0f; }
+    public void JumpButtonDown() { jumpBufferCounter = 0.12f; }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (isLevelCompleted) return;
+
         if (collision.CompareTag("Coin"))
         {
             coinCount++;
@@ -139,24 +202,47 @@ public class PlayerController : MonoBehaviour
         {
             if (!hasArtifact) return;
 
-            if (audioSource != null && winSound != null)
-                audioSource.PlayOneShot(winSound);
-
-            if (!string.IsNullOrEmpty(nextSceneName))
-                SceneManager.LoadScene(nextSceneName);
-            else
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            StartCoroutine(HandleExitWin());
         }
         else if (collision.CompareTag("DeathZone"))
         {
             currentHearts = 0;
-            if (heartsText != null) heartsText.text = "Hearts: 0";
+            UpdateHeartsUI();
             TriggerGameOver();
+        }
+    }
+
+    IEnumerator HandleExitWin()
+    {
+        isLevelCompleted = true;
+        moveInput = 0f;
+        mobileMoveInput = 0f;
+        rb.linearVelocity = Vector2.zero;
+        if (anim != null) anim.SetFloat("Speed", 0f);
+
+        if (audioSource != null && winSound != null)
+            audioSource.PlayOneShot(winSound);
+
+        yield return new WaitForSeconds(0.5f);
+
+        if (levelCompletePanel != null)
+        {
+            levelCompletePanel.SetActive(true);
+        }
+        else if (!string.IsNullOrEmpty(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }
 
     private void OnCollisionStay2D(Collision2D collision)
     {
+        if (isLevelCompleted) return;
+
         if (collision.gameObject.CompareTag("Enemy") && invulnerableTimer <= 0)
         {
             TakeDamage();
@@ -167,9 +253,7 @@ public class PlayerController : MonoBehaviour
     {
         currentHearts--;
         invulnerableTimer = 1f;
-
-        if (heartsText != null)
-            heartsText.text = "Hearts: " + currentHearts;
+        UpdateHeartsUI();
 
         if (currentHearts <= 0)
         {
