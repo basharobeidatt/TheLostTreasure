@@ -7,32 +7,36 @@ public class GameOverUI : MonoBehaviour
 
     public void ShowGameOver()
     {
-        // تصفير عداد الكوينز عند الخسارة
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(true);
+    }
+
+    public void NextLevel()
+    {
+        Time.timeScale = 1f;
         PlayerPrefs.SetInt("TotalCoins", 0);
         PlayerPrefs.Save();
 
-        if (gameOverPanel != null)
-            gameOverPanel.SetActive(true);
-
-        Time.timeScale = 0f;
+        int nextIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        if (nextIndex < SceneManager.sceneCountInBuildSettings)
+            SceneManager.LoadScene(nextIndex);
+        else
+            SceneManager.LoadScene("MainMenu");
     }
 
     public void RetryLevel()
     {
-        // تصفير عداد الكوينز وإعادة الوقت قبل إعادة تحميل المرحلة
+        Time.timeScale = 1f;
         PlayerPrefs.SetInt("TotalCoins", 0);
         PlayerPrefs.Save();
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void GoToMainMenu()
     {
+        Time.timeScale = 1f;
         PlayerPrefs.SetInt("TotalCoins", 0);
         PlayerPrefs.Save();
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene("MainMenu");
     }
 }

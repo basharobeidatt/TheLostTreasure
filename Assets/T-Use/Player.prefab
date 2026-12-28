@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 6800405441733022239}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -135,7 +135,7 @@ Rigidbody2D:
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 4
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 78c16b486a91fc04391403511e394d8d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -168,12 +168,13 @@ MonoBehaviour:
     m_Bits: 8
   maxHearts: 3
   currentHearts: 0
-  heartIcons:
+  heartImages:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  fullHeart: {fileID: 21300000, guid: 7967edaca0efc0447bf231d2fd46cb9c, type: 3}
-  emptyHeart: {fileID: 21300000, guid: bd474d3658e374b41adca564a3daef04, type: 3}
+  fullHeartSprite: {fileID: 21300000, guid: 7967edaca0efc0447bf231d2fd46cb9c, type: 3}
+  emptyHeartSprite: {fileID: 21300000, guid: bd474d3658e374b41adca564a3daef04, type: 3}
+  heartsText: {fileID: 0}
   hurtSound: {fileID: 8300000, guid: 5256b635877475b469e44d3f54233742, type: 3}
   gameOverSound: {fileID: 8300000, guid: 62b7687d6756256479706d3bbecba50d, type: 3}
   gameOverUI: {fileID: 0}
@@ -183,9 +184,9 @@ MonoBehaviour:
   coinSound: {fileID: 8300000, guid: 75121218e6ddf5947a5448ebbfb87a31, type: 3}
   jumpSound: {fileID: 8300000, guid: dfe1a1f6728d0f54c9af90d50a60d883, type: 3}
   winSound: {fileID: 8300000, guid: ddc60967da4e9a641bff933e5c5b9b51, type: 3}
-  gateOpenSound: {fileID: 8300000, guid: 1e24ccdd97a14f34caca31fa3610b397, type: 3}
+  mobileControlsPanel: {fileID: 0}
+  levelCompletePanel: {fileID: 0}
   nextSceneName: 
-  exitGateAnimator: {fileID: 0}
 --- !u!82 &4998352493287072730
 AudioSource:
   m_ObjectHideFlags: 0
@@ -293,7 +294,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 78c16b486a91fc04391403511e394d8d, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
