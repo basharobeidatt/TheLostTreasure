@@ -151,6 +151,10 @@ public static class L5Builder
             scaler.matchWidthOrHeight = 0.5f;
             PrefabUtility.RecordPrefabInstancePropertyModifications(scaler);
         }
+        // these were placed from the screen centre and slid off wide phone screens
+        PinToCorner(scene, "JumpBtn", new Vector2(1, 0), new Vector2(-130, 51));
+        PinToCorner(scene, "HeartsContainer", new Vector2(0, 1), new Vector2(54, -131));
+
         player.nextSceneName = "MainMenu"; // change when Level 6 exists
         PrefabUtility.RecordPrefabInstancePropertyModifications(player);
         PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
@@ -180,6 +184,14 @@ public static class L5Builder
             ok = false;
         }
         return ok;
+    }
+
+    static void PinToCorner(UnityEngine.SceneManagement.Scene scene, string name, Vector2 corner, Vector2 offset)
+    {
+        var rect = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RectTransform>(true)).First(r => r.name == name);
+        rect.anchorMin = rect.anchorMax = corner;
+        rect.anchoredPosition = offset;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
     }
 
     static GameObject Make(string name, string art, float x, float y, int order)
