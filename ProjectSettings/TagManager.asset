@@ -9,6 +9,7 @@ TagManager:
   - Enemy
   - Artifact
   - DeathZone
+  - Trap
   layers:
   - Default
   - TransparentFX
