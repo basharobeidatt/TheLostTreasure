@@ -9,6 +9,7 @@ public static class L5Builder
     const string ScenePath = "Assets/Scenes/Khaled-level5.unity";
     const string Source = "Assets/Scenes/Bashar-level1.unity";
     const float LavaTop = -4f;
+    const string GateArt = "Assets/Bashar1/TheLostTreasure_Level1_Assets/TheLostTreasure_Level1_Assets/Animations/Gate/opening/Gate_opening_0";
     static Transform root;
 
     [MenuItem("Tools/Build Khaled Level 5")]
@@ -62,10 +63,10 @@ public static class L5Builder
             x += 3;
         }
 
-        // 3. golem shelf and spikes
+        // 3. blob shelf and spikes
         x += 2;
         Ground(x, x + 18, 0);
-        Enemy("golem", x + 6, 0.55f, 3, 2);
+        Enemy("blob", x + 6, 0.55f, 3, 2);
         Spike(x + 13, 0);
         for (int i = 0; i < 6; i++) Coin(x + 3 + i * 2.4f, 2);
         x += 18;
@@ -116,7 +117,7 @@ public static class L5Builder
         // 8. crater: artifact and exit
         x += 2;
         Ground(x, x + 30, 6);
-        Enemy("golem", x + 7, 6.55f, 3, 3);
+        Enemy("blob", x + 7, 6.55f, 3, 3);
         Spike(x + 13, 6); Spike(x + 18, 6);
         for (int i = 0; i < 6; i++) Coin(x + 4 + i * 3, 8);
 
@@ -126,7 +127,8 @@ public static class L5Builder
 
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/T-Use/exit.prefab");
         var gate = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-        gate.transform.position = new Vector3(x + 27, 6.65f, 0);
+        gate.transform.position = new Vector3(x + 27, 7.25f, 0);
+        gate.transform.localScale = Vector3.one;
 
         // lava under everything
         float width = x + 60;
@@ -134,7 +136,21 @@ public static class L5Builder
         lava.tag = "DeathZone";
         lava.GetComponent<BoxCollider2D>().isTrigger = true;
 
-        gate.AddComponent<L5Gate>();
+        // the shared gate animation points at a missing picture and makes the door vanish, so L5Gate plays the frames
+        gate.GetComponent<Animator>().enabled = false;
+        var opening = gate.AddComponent<L5Gate>();
+        opening.frames = Enumerable.Range(0, 6).Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(GateArt + i + ".png")).ToArray();
+        gate.GetComponent<SpriteRenderer>().sprite = opening.frames[0];
+        foreach (var part in gate.GetComponents<Component>()) PrefabUtility.RecordPrefabInstancePropertyModifications(part);
+
+        // the screen layout was made for 1920x1080; scale it so hearts and buttons fit any window
+        foreach (var scaler in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UnityEngine.UI.CanvasScaler>(true)))
+        {
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(scaler);
+        }
         player.nextSceneName = "MainMenu"; // change when Level 6 exists
         PrefabUtility.RecordPrefabInstancePropertyModifications(player);
         PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
@@ -153,7 +169,7 @@ public static class L5Builder
     // reimports the art and checks every image really became a sprite
     static bool ImportTextures()
     {
-        string[] names = { "background", "bat", "coin", "fireball", "flag", "gem", "golem", "lava", "platform", "rock", "spike" };
+        string[] names = { "background", "bat", "coin", "fireball", "flag", "blob", "gem", "lava", "platform", "rock", "spike" };
         bool ok = true;
         foreach (var name in names)
         {
@@ -230,7 +246,7 @@ public static class L5Builder
     {
         var go = Make(art, art, x, y, 3);
         go.tag = "Enemy";
-        go.AddComponent<BoxCollider2D>().size = new Vector2(0.9f, 0.8f);
+        go.AddComponent<BoxCollider2D>().size = art == "blob" ? new Vector2(1.05f, 0.85f) : new Vector2(0.9f, 0.8f);
         var rb = go.AddComponent<Rigidbody2D>();
         rb.freezeRotation = true;
         if (art == "bat") rb.bodyType = RigidbodyType2D.Kinematic;

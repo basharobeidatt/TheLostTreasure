@@ -1,16 +1,20 @@
 using UnityEngine;
 
-// Plays the exit gate's opening animation once the player holds the artifact.
+// Opens the exit gate, picture by picture, once the player holds the artifact.
 public class L5Gate : MonoBehaviour
 {
+    public Sprite[] frames;
+    public float framesPerSecond = 8f;
     PlayerController player;
+    float time;
 
     void Start() { player = FindAnyObjectByType<PlayerController>(); }
 
     void Update()
     {
         if (player == null || !player.hasArtifact) return;
-        GetComponent<Animator>().SetTrigger("Open");
-        enabled = false;
+        time += Time.deltaTime;
+        int frame = Mathf.Min((int)(time * framesPerSecond), frames.Length - 1);
+        GetComponent<SpriteRenderer>().sprite = frames[frame];
     }
 }
