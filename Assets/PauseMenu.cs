@@ -10,34 +10,30 @@ public class PauseMenu : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (isPaused) ResumeGame();
-            else PauseGame();
+            if (isPaused)
+                ResumeGame();
+            else
+                PauseGame();
         }
     }
 
     public void PauseGame()
     {
-        isPaused = true;
-        if (pausePanel != null) pausePanel.SetActive(true);
+        pausePanel.SetActive(true);
         Time.timeScale = 0f;
+        isPaused = true;
     }
 
     public void ResumeGame()
     {
+        pausePanel.SetActive(false);
+        Time.timeScale = 1f;
         isPaused = false;
-        if (pausePanel != null) pausePanel.SetActive(false);
-        Time.timeScale = 1f;
-    }
-
-    public void RestartLevel()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void GoToMainMenu()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene(0);
     }
 }

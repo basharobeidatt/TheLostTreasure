@@ -6,7 +6,7 @@ public class MainMenuController : MonoBehaviour
     public void StartGame()
     {
         PlayerPrefs.SetInt("TotalCoins", 0);
-        SceneManager.LoadScene("SampleScene");
+        SceneManager.LoadScene("Bashar-level1");
     }
 
     public void QuitGame()
