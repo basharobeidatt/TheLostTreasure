@@ -18,7 +18,7 @@ public static class L5Builder
         if (System.IO.File.Exists(ScenePath) &&
             !EditorUtility.DisplayDialog("Rebuild?", "This replaces your Level 5 scene and any hand edits.", "Replace", "Cancel")) return;
 
-        ImportTextures();
+        if (!ImportTextures()) return;
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         AssetDatabase.DeleteAsset(ScenePath);
         AssetDatabase.CopyAsset(Source, ScenePath);
@@ -150,24 +150,20 @@ public static class L5Builder
         Debug.Log("Level 5 built. Coins: " + root.Cast<Transform>().Count(t => t.name == "Coin"));
     }
 
-    static void ImportTextures()
+    // reimports the art and checks every image really became a sprite
+    static bool ImportTextures()
     {
-        foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Dir + "Textures" }))
+        string[] names = { "background", "bat", "coin", "fireball", "flag", "gem", "golem", "lava", "platform", "rock", "spike" };
+        bool ok = true;
+        foreach (var name in names)
         {
-            var t = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
-            var s = new TextureImporterSettings();
-            t.ReadTextureSettings(s);
-            s.textureType = TextureImporterType.Sprite;
-            s.spriteMode = 1;
-            s.spritePixelsPerUnit = 16;
-            s.filterMode = FilterMode.Point;
-            s.wrapMode = TextureWrapMode.Repeat;
-            s.spriteMeshType = SpriteMeshType.FullRect;
-            s.mipmapEnabled = false;
-            t.SetTextureSettings(s);
-            t.textureCompression = TextureImporterCompression.Uncompressed;
-            t.SaveAndReimport();
+            string path = Dir + "Textures/" + name + ".png";
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) != null) continue;
+            Debug.LogError("Level 5 NOT built. Image did not load as a sprite: " + path);
+            ok = false;
         }
+        return ok;
     }
 
     static GameObject Make(string name, string art, float x, float y, int order)
