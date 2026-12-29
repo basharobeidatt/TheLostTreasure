@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SnowPlayerController
+  m_Controller: {fileID: 9100000, guid: 2f06562cd55e4e14bac93dfd7e6fe366, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: c48795ae62ac0ba49be4fbe982e4563a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1c530a18363a3eb4e88dbfb920582818, type: 2}
