@@ -9921,6 +9921,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 4998352493287072730, guid: a683d6bfe36ce42429dc30f4b06297a7, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 1cdbb62ff13c8304dba4d6b566cde1c9, type: 3}
+    - target: {fileID: 4998352493287072730, guid: a683d6bfe36ce42429dc30f4b06297a7, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8765097072757888746, guid: a683d6bfe36ce42429dc30f4b06297a7, type: 3}
       propertyPath: coinText
       value: 
