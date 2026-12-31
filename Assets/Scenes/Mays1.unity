@@ -2670,6 +2670,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a683d6bfe36ce42429dc30f4b06297a7, type: 3}
+--- !u!114 &1247141951 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8765097072757888746, guid: a683d6bfe36ce42429dc30f4b06297a7, type: 3}
+  m_PrefabInstance: {fileID: 1247141950}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68b2ffc3dd146794397e5ff437d007ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1 &1291577667
 GameObject:
   m_ObjectHideFlags: 0
@@ -13787,6 +13798,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1406356474866123766, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1247141951}
+    - target: {fileID: 1406356474866123766, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1247141951}
+    - target: {fileID: 1406356474866123766, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TouchLeft
+      objectReference: {fileID: 0}
+    - target: {fileID: 1406356474866123766, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TouchStop
+      objectReference: {fileID: 0}
+    - target: {fileID: 1477544266313931096, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1247141951}
+    - target: {fileID: 1477544266313931096, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1247141951}
+    - target: {fileID: 1477544266313931096, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TouchRight
+      objectReference: {fileID: 0}
+    - target: {fileID: 1477544266313931096, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TouchStop
+      objectReference: {fileID: 0}
+    - target: {fileID: 1786454578321744913, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1247141951}
+    - target: {fileID: 1786454578321744913, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: TouchJump
+      objectReference: {fileID: 0}
     - target: {fileID: 3807743412289658844, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
       propertyPath: m_Pivot.x
       value: 0

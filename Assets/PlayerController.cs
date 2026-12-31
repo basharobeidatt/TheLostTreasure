@@ -63,7 +63,18 @@ public class PlayerController : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
 
         if (mobileControlsPanel != null)
-            mobileControlsPanel.SetActive(true);
+        {
+#if UNITY_EDITOR
+            bool isSimulator = UnityEngine.Device.Application.isMobilePlatform;
+            mobileControlsPanel.SetActive(isSimulator);
+#else
+            bool isMobileWeb = UnityEngine.Device.Application.isMobilePlatform 
+                               || Application.isMobilePlatform 
+                               || Input.touchSupported 
+                               || SystemInfo.deviceType == DeviceType.Handheld;
+            mobileControlsPanel.SetActive(isMobileWeb);
+#endif
+        }
 
         if (levelCompletePanel != null)
             levelCompletePanel.SetActive(false);
