@@ -63,7 +63,7 @@ public class PlayerController : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
 
         if (mobileControlsPanel != null)
-            mobileControlsPanel.SetActive(Application.isMobilePlatform);
+            mobileControlsPanel.SetActive(true);
 
         if (levelCompletePanel != null)
             levelCompletePanel.SetActive(false);

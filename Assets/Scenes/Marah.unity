@@ -3977,6 +3977,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8536671098487888933, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -473
+      objectReference: {fileID: 0}
     - target: {fileID: 8698784680865974016, guid: 822fc95f052601146b4c75635cba6ec1, type: 3}
       propertyPath: m_Name
       value: Canvas (1)
